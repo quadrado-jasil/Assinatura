@@ -2,9 +2,358 @@
 <html lang="pt">
 <head>
   <meta charset="utf-8">
-  <title>JASIL Industrial - Assinatura</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JASIL – Gerador de Assinaturas</title>
+  <style>
+    :root { --acento: #C8102E; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f3f4f6; color: #1f2937; }
+    header { background: #111; color: #fff; padding: 18px 24px; }
+    header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+    header p { margin: 4px 0 0; font-size: 13px; color: #bbb; }
+    main { max-width: 1180px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 340px 1fr; gap: 24px; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .cartao { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .cartao h2 { margin: 0 0 16px; font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 5px; }
+    label small { font-weight: 400; color: #9ca3af; }
+    input[type=text], input[type=email], input[type=tel] { width: 100%; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+    input:focus { outline: 2px solid var(--acento); outline-offset: -1px; border-color: transparent; }
+    .empresas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .empresa { border: 2px solid #e5e7eb; border-radius: 8px; padding: 6px; cursor: pointer; background: #fff; text-align: center; font-size: 11px; color: #374151; }
+    .empresa img { width: 100%; display: block; }
+    .empresa[aria-pressed=true] { border-color: var(--acento); background: #fafafa; font-weight: 600; }
+    .opcao { display: flex; align-items: center; gap: 8px; font-weight: 400; margin: 10px 0 0; cursor: pointer; }
+    .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    button.principal, button.secundario { padding: 11px 18px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; border: 0; }
+    button.principal { background: var(--acento); color: #fff; }
+    button.secundario { background: #e5e7eb; color: #111; }
+    .avancado { margin-top: 16px; font-size: 13px; color: #4b5563; }
+    .avancado summary { cursor: pointer; font-weight: 600; }
+    .avancado p { margin: 8px 0 10px; line-height: 1.45; }
+    #aviso { margin-top: 12px; font-size: 13px; min-height: 18px; color: #047857; }
+    #pre-visualizacao { border: 1px dashed #d1d5db; border-radius: 6px; padding: 20px; overflow-x: auto; background: #fff; }
+    .instrucoes { font-size: 13px; line-height: 1.55; color: #4b5563; }
+    .instrucoes h3 { font-size: 14px; color: #111; margin: 18px 0 6px; }
+    .instrucoes ol { margin: 0; padding-left: 20px; }
+  </style>
 </head>
-<body style="margin:0;background:#fff;text-align:center">
-  <img src="industrial.jpg" alt="JASIL Industrial - Feliz Natal e Bom Ano Novo" style="max-width:100%">
+<body>
+  <header>
+    <h1>Gerador de Assinaturas JASIL</h1>
+    <p>Preencha os seus dados, copie a assinatura e cole-a no Outlook.</p>
+  </header>
+
+  <main>
+    <section class="cartao">
+      <h2>Os seus dados</h2>
+
+      <label>Empresa</label>
+      <div class="empresas" id="empresas"></div>
+
+      <label for="nome">Nome</label>
+      <input type="text" id="nome" placeholder="António Jacques" autocomplete="name">
+
+      <label for="departamento">Departamento</label>
+      <input type="text" id="departamento" placeholder="Marketing" autocomplete="organization-title">
+
+      <label for="email">E-mail</label>
+      <input type="email" id="email" placeholder="nome@jasil.com" autocomplete="email">
+
+      <label for="telefone">Contacto <small>(opcional)</small></label>
+      <input type="tel" id="telefone" placeholder="922 265 220" autocomplete="tel">
+
+      <label class="opcao"><input type="checkbox" id="com-banner" checked> Incluir banner</label>
+      <label class="opcao"><input type="checkbox" id="com-disclaimer" checked> Incluir aviso de confidencialidade</label>
+
+      <div class="acoes">
+        <button class="principal" id="copiar">Copiar assinatura</button>
+      </div>
+      <details class="avancado">
+        <summary>Opções avançadas</summary>
+        <p>Copia o código HTML da assinatura. Só é necessário para outros programas de e-mail ou configuração pela informática — para o Outlook use o botão acima.</p>
+        <button class="secundario" id="copiar-html">Copiar HTML</button>
+      </details>
+      <div id="aviso" role="status"></div>
+    </section>
+
+    <section>
+      <div class="cartao">
+        <h2>Pré-visualização</h2>
+        <div id="pre-visualizacao"></div>
+      </div>
+
+      <div class="cartao instrucoes" style="margin-top:24px">
+        <h2>Como colar no Outlook</h2>
+        <h3>Outlook (novo) e Outlook na Web</h3>
+        <ol>
+          <li>Carregue em <b>Copiar assinatura</b>.</li>
+          <li>Definições ⚙️ → <b>Contas</b> → <b>Assinaturas</b> → <b>+ Nova assinatura</b>.</li>
+          <li>Cole (Ctrl+V) na caixa de texto, dê um nome e guarde.</li>
+          <li>Escolha-a como assinatura predefinida para mensagens novas e respostas.</li>
+        </ol>
+        <h3>Outlook clássico (Windows)</h3>
+        <ol>
+          <li>Carregue em <b>Copiar assinatura</b>.</li>
+          <li><b>Ficheiro</b> → <b>Opções</b> → <b>Correio</b> → <b>Assinaturas…</b> → <b>Novo</b>.</li>
+          <li>Cole (Ctrl+V) na caixa de edição e carregue em <b>OK</b>.</li>
+        </ol>
+        <h3>Quando o banner mudar</h3>
+        <p>Volte a esta página, copie novamente e substitua a assinatura antiga. (O Outlook clássico guarda uma cópia das imagens, por isso não atualiza sozinho.)</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+  (function () {
+    var C = window.ASSINATURA_CONFIG;
+    var CAMPOS = ["nome", "departamento", "email", "telefone"];
+    var ARMAZEM = "assinatura-jasil";
+    var estado = { empresa: Object.keys(C.empresas)[0] };
+    var proporcoes = {}; // url -> altura/largura
+
+    // ---------- utilitários ----------
+    function $(id) { return document.getElementById(id); }
+
+    function esc(t) {
+      return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function baseUrl() {
+      if (C.baseUrl) return C.baseUrl.replace(/\/?$/, "/");
+      if (location.protocol === "http:" || location.protocol === "https:") {
+        return location.href.replace(/[?#].*$/, "").replace(/[^\/]*$/, "");
+      }
+      return C.baseUrlFallback.replace(/\/?$/, "/");
+    }
+
+    function urlImagem(ficheiro) {
+      return /^https?:\/\//.test(ficheiro) ? ficheiro : baseUrl() + ficheiro;
+    }
+
+    function carregarProporcao(url) {
+      if (proporcoes[url]) return Promise.resolve(proporcoes[url]);
+      return new Promise(function (ok) {
+        var img = new Image();
+        img.onload = function () { proporcoes[url] = img.naturalHeight / img.naturalWidth; ok(proporcoes[url]); };
+        img.onerror = function () { ok(null); };
+        img.src = url;
+      });
+    }
+
+    function formatarTelefone(t) {
+      t = t.trim();
+      var d = t.replace(/\D/g, "");
+      if (d.length === 9) return "(+351) " + d.slice(0, 3) + " " + d.slice(3, 6) + " " + d.slice(6);
+      if (d.length === 12 && d.indexOf("351") === 0) return "(+351) " + d.slice(3, 6) + " " + d.slice(6, 9) + " " + d.slice(9);
+      return t;
+    }
+
+    function normalizarEmail(e) {
+      e = e.trim();
+      if (e && e.indexOf("@") === -1) e += "@" + C.dominioEmail;
+      return e.toLowerCase();
+    }
+
+    // ---------- HTML da assinatura (tabelas + estilos inline para o Outlook) ----------
+    function gerarAssinatura() {
+      var emp = C.empresas[estado.empresa];
+      var cor = emp.cor;
+      var fonte = "font-family:Arial,Helvetica,sans-serif;";
+      var nome = $("nome").value.trim() || "Nome Apelido";
+      var dep = $("departamento").value.trim() || "Departamento";
+      var email = normalizarEmail($("email").value) || "nome@" + C.dominioEmail;
+      var tel = formatarTelefone($("telefone").value);
+      var sep = '<span style="color:' + cor + ';">&nbsp;|&nbsp;</span>';
+      var link = "color:#404040;text-decoration:none;";
+
+      var logoUrl = urlImagem(emp.logo);
+      var logoAlt = Math.round(C.larguraLogo * (proporcoes[logoUrl] || 0.45));
+
+      var tagline = "";
+      if (emp.tagline && emp.tagline.length) {
+        tagline =
+          '<td valign="middle" style="padding-left:6px;' + fonte + 'font-size:13px;line-height:17px;letter-spacing:0.5px;">' +
+          '<span style="color:' + cor + ';">' + esc(emp.tagline[0]) + "</span>" +
+          (emp.tagline[1] ? '<br><span style="color:#8a8a8a;">' + esc(emp.tagline[1]) + "</span>" : "") +
+          "</td>";
+      }
+
+      var contactos =
+        '<a href="mailto:' + esc(email) + '" style="' + link + '">' + esc(email) + "</a>" +
+        (tel ? sep + '<a href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '" style="' + link + '">' + esc(tel) + "</a>" : "") +
+        sep + '<a href="' + esc(C.websiteUrl) + '" style="' + link + '">' + esc(C.website) + "</a>";
+
+      var banner = "";
+      if ($("com-banner").checked && emp.banner) {
+        var bUrl = urlImagem(emp.banner);
+        var bAlt = Math.round(C.larguraBanner * (proporcoes[bUrl] || 0.265));
+        banner =
+          '<tr><td style="padding-top:10px;">' +
+          '<a href="' + esc(C.websiteUrl) + '"><img src="' + esc(bUrl) + '" width="' + C.larguraBanner + '" height="' + bAlt +
+          '" alt="' + esc(emp.nome) + '" style="display:block;border:0;width:' + C.larguraBanner + "px;height:" + bAlt + 'px;"></a>' +
+          "</td></tr>";
+      }
+
+      var disclaimer = "";
+      if ($("com-disclaimer").checked && C.disclaimer) {
+        disclaimer =
+          '<tr><td style="padding-top:12px;' + fonte + 'font-size:9px;line-height:12px;color:#8a8a8a;">' + C.disclaimer + "</td></tr>";
+      }
+
+      return (
+        '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;' + fonte + 'width:' + C.larguraBanner + 'px;">' +
+          "<tr><td>" +
+            '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>' +
+              '<td valign="middle"><a href="' + esc(C.websiteUrl) + '"><img src="' + esc(logoUrl) + '" width="' + C.larguraLogo +
+              '" height="' + logoAlt + '" alt="' + esc(emp.nome) + '" style="display:block;border:0;width:' + C.larguraLogo + "px;height:" + logoAlt + 'px;"></a></td>' +
+              tagline +
+            "</tr></table>" +
+          "</td></tr>" +
+          '<tr><td style="padding:4px 0 10px 0;border-bottom:2px solid ' + cor + ';font-size:1px;line-height:1px;">&nbsp;</td></tr>' +
+          '<tr><td style="padding-top:12px;' + fonte + 'font-size:14px;line-height:19px;color:#111111;">' +
+            "<b>" + esc(nome) + "</b>" + sep + '<span style="color:#404040;">' + esc(dep) + "</span>" +
+          "</td></tr>" +
+          '<tr><td style="padding-top:6px;' + fonte + 'font-size:12px;line-height:17px;color:#404040;">' + contactos + "</td></tr>" +
+          '<tr><td style="padding-top:2px;' + fonte + 'font-size:12px;line-height:17px;">' +
+            '<a href="' + esc(C.moradaUrl) + '" style="color:#8a8a8a;text-decoration:none;">' + esc(C.morada) + "</a>" +
+          "</td></tr>" +
+          banner +
+          disclaimer +
+        "</table>"
+      );
+    }
+
+    function gerarTexto() {
+      var emp = C.empresas[estado.empresa];
+      var tel = formatarTelefone($("telefone").value);
+      return [
+        ($("nome").value.trim() || "Nome Apelido") + " | " + ($("departamento").value.trim() || "Departamento"),
+        emp.nome,
+        normalizarEmail($("email").value) + (tel ? " | " + tel : "") + " | " + C.website,
+        C.morada
+      ].join("\n");
+    }
+
+    // ---------- interface ----------
+    function atualizar() {
+      var emp = C.empresas[estado.empresa];
+      document.documentElement.style.setProperty("--acento", emp.cor);
+      Array.prototype.forEach.call(document.querySelectorAll(".empresa"), function (b) {
+        b.setAttribute("aria-pressed", b.dataset.empresa === estado.empresa ? "true" : "false");
+      });
+      $("pre-visualizacao").innerHTML = gerarAssinatura();
+      guardar();
+      // garante alturas corretas quando as imagens terminam de carregar
+      var urls = [urlImagem(emp.logo)];
+      if (emp.banner) urls.push(urlImagem(emp.banner));
+      var falta = urls.filter(function (u) { return !proporcoes[u]; });
+      if (falta.length) Promise.all(falta.map(carregarProporcao)).then(function () { $("pre-visualizacao").innerHTML = gerarAssinatura(); });
+    }
+
+    function guardar() {
+      var d = { empresa: estado.empresa, banner: $("com-banner").checked, disclaimer: $("com-disclaimer").checked };
+      CAMPOS.forEach(function (c) { d[c] = $(c).value; });
+      try { localStorage.setItem(ARMAZEM, JSON.stringify(d)); } catch (e) {}
+    }
+
+    function restaurar() {
+      try {
+        var d = JSON.parse(localStorage.getItem(ARMAZEM) || "null");
+        if (!d) return;
+        if (C.empresas[d.empresa]) estado.empresa = d.empresa;
+        CAMPOS.forEach(function (c) { if (d[c]) $(c).value = d[c]; });
+        if (typeof d.banner === "boolean") $("com-banner").checked = d.banner;
+        if (typeof d.disclaimer === "boolean") $("com-disclaimer").checked = d.disclaimer;
+      } catch (e) {}
+    }
+
+    function avisar(msg, erro) {
+      var a = $("aviso");
+      a.style.color = erro ? "#b91c1c" : "#047857";
+      a.textContent = msg;
+      clearTimeout(avisar.t);
+      avisar.t = setTimeout(function () { a.textContent = ""; }, 5000);
+    }
+
+    function validar() {
+      if (!$("nome").value.trim() || !$("departamento").value.trim() || !$("email").value.trim()) {
+        avisar("Preencha o nome, o departamento e o e-mail.", true);
+        return false;
+      }
+      return true;
+    }
+
+    function copiarPorSelecao() {
+      var alvo = $("pre-visualizacao");
+      var sel = window.getSelection();
+      var r = document.createRange();
+      r.selectNodeContents(alvo);
+      sel.removeAllRanges();
+      sel.addRange(r);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      sel.removeAllRanges();
+      return ok;
+    }
+
+    function copiarAssinatura() {
+      if (!validar()) return;
+      var html = gerarAssinatura();
+      $("pre-visualizacao").innerHTML = html;
+      var sucesso = function () { avisar("Assinatura copiada! Agora cole-a (Ctrl+V) nas assinaturas do Outlook."); };
+      if (navigator.clipboard && window.ClipboardItem) {
+        navigator.clipboard.write([new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([gerarTexto()], { type: "text/plain" })
+        })]).then(sucesso, function () {
+          copiarPorSelecao() ? sucesso() : avisar("Não foi possível copiar. Selecione a pré-visualização e use Ctrl+C.", true);
+        });
+      } else if (copiarPorSelecao()) {
+        sucesso();
+      } else {
+        avisar("Não foi possível copiar. Selecione a pré-visualização e use Ctrl+C.", true);
+      }
+    }
+
+    function copiarHtml() {
+      if (!validar()) return;
+      var html = gerarAssinatura();
+      var feito = function () { avisar("Código HTML copiado."); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(html).then(feito, function () { avisar("Não foi possível copiar o HTML.", true); });
+      } else {
+        var t = document.createElement("textarea");
+        t.value = html; document.body.appendChild(t); t.select();
+        try { document.execCommand("copy"); feito(); } catch (e) { avisar("Não foi possível copiar o HTML.", true); }
+        document.body.removeChild(t);
+      }
+    }
+
+    // botões de empresa (com o logótipo real)
+    Object.keys(C.empresas).forEach(function (chave) {
+      var emp = C.empresas[chave];
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "empresa";
+      b.dataset.empresa = chave;
+      b.title = emp.nome;
+      b.innerHTML = '<img src="' + esc(urlImagem(emp.logo)) + '" alt="">' + esc(emp.nome.replace(/^JASIL\s*/i, ""));
+      b.addEventListener("click", function () { estado.empresa = chave; atualizar(); });
+      $("empresas").appendChild(b);
+    });
+
+    restaurar();
+    CAMPOS.forEach(function (c) { $(c).addEventListener("input", atualizar); });
+    $("email").addEventListener("blur", function () { if ($("email").value.trim()) $("email").value = normalizarEmail($("email").value); atualizar(); });
+    $("telefone").addEventListener("blur", function () { $("telefone").value = formatarTelefone($("telefone").value); atualizar(); });
+    $("com-banner").addEventListener("change", atualizar);
+    $("com-disclaimer").addEventListener("change", atualizar);
+    $("copiar").addEventListener("click", copiarAssinatura);
+    $("copiar-html").addEventListener("click", copiarHtml);
+    atualizar();
+  })();
+  </script>
 </body>
 </html>
