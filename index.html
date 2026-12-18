@@ -28,6 +28,9 @@
     button.principal, button.secundario { padding: 11px 18px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; border: 0; }
     button.principal { background: var(--acento); color: #fff; }
     button.secundario { background: #e5e7eb; color: #111; }
+    .avancado { margin-top: 16px; font-size: 13px; color: #4b5563; }
+    .avancado summary { cursor: pointer; font-weight: 600; }
+    .avancado p { margin: 8px 0 10px; line-height: 1.45; }
     #aviso { margin-top: 12px; font-size: 13px; min-height: 18px; color: #047857; }
     #pre-visualizacao { border: 1px dashed #d1d5db; border-radius: 6px; padding: 20px; overflow-x: auto; background: #fff; }
     .instrucoes { font-size: 13px; line-height: 1.55; color: #4b5563; }
@@ -65,8 +68,12 @@
 
       <div class="acoes">
         <button class="principal" id="copiar">Copiar assinatura</button>
-        <button class="secundario" id="copiar-html">Copiar HTML</button>
       </div>
+      <details class="avancado">
+        <summary>Opções avançadas</summary>
+        <p>Copia o código HTML da assinatura. Só é necessário para outros programas de e-mail ou configuração pela informática — para o Outlook use o botão acima.</p>
+        <button class="secundario" id="copiar-html">Copiar HTML</button>
+      </details>
       <div id="aviso" role="status"></div>
     </section>
 
