@@ -16,7 +16,7 @@ window.ASSINATURA_CONFIG = {
   // (GitHub Pages). Só é usado o valor abaixo quando a página é aberta
   // diretamente do disco (file://).
   baseUrl: "",
-  baseUrlFallback: "https://quadrado-jasil.github.io/assinatura/",
+  baseUrlFallback: "https://quadrado-jasil.github.io/Assinatura/",
 
   website: "www.jasil.com",
   websiteUrl: "https://www.jasil.com",

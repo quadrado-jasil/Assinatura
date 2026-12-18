@@ -1,6 +1,6 @@
 # Gerador de Assinaturas JASIL
 
-Página: https://quadrado-jasil.github.io/assinatura/
+Página: https://quadrado-jasil.github.io/Assinatura/
 
 Cada pessoa escolhe a empresa (Industrial, Commercial ou Group), preenche nome, departamento, e-mail e contacto (opcional), carrega em **Copiar assinatura** e cola nas assinaturas do Outlook.
 
